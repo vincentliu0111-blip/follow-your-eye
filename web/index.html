@@ -16,7 +16,9 @@
   <title>Follow Your Eye — Choose the art you love</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231b2926'/%3E%3Cpath d='M10 10h8v8h-8zm12 0h8v8h-8zm-12 12h8v8h-8zm12 0h8v8h-8z' fill='%23def28c'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=20261014-connectivity-v1">
-  <script type="module" src="app.js?v=20261119-pre-cac-local-v1"></script>
+  <script type="module" src="app.js?v=20261219-research-access"></script>
+  <link rel="stylesheet" href="research-access.css?v=1">
+  <script type="module" src="research-access.mjs?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the artworks</a>
@@ -65,7 +67,26 @@
 
       <section id="collectionView" hidden aria-labelledby="collectionTitle" tabindex="-1"><div class="collection-heading"><div><p class="eyebrow" data-i18n="personalGallery">YOUR PERSONAL GALLERY</p><h1 id="collectionTitle" data-i18n="collectionTitle">A trail of curiosity.</h1><p class="intro" id="collectionIntro"></p></div><button id="backToPlay" class="primary-button" type="button" data-i18n="backToPlay">Keep exploring</button></div><div id="collectionGrid" class="art-grid"></div><div id="collectionEmpty" class="empty-panel" hidden><span class="empty-spark" aria-hidden="true">✳</span><h2 data-i18n="collectionEmpty">Your eye will lead the way.</h2><p data-i18n="collectionEmptyText">Choose a few artworks and they’ll find a home here.</p></div></section>
 
-      <aside class="contribution-bar" id="contributionBar" hidden><div class="contribution-copy"><span class="contribution-icon" aria-hidden="true">◎</span><p><span id="syncStatus" role="status" aria-live="polite"></span></p></div><input id="contribute" type="checkbox" hidden></aside>
+      <aside class="contribution-bar" id="contributionBar" hidden><div class="contribution-copy"><span class="contribution-icon" aria-hidden="true">◎</span><p><span id="syncStatus" role="status" aria-live="polite"></span></p></div><input id="contribute" type="checkbox" hidden><form id="study-entry" autocomplete="off" novalidate aria-labelledby="study-title">
+  <button type="button" id="study-toggle" aria-expanded="false" aria-controls="study-fields">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3"/><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M12 14.5v2"/>
+    </svg>
+    <span id="study-title" lang="en">Research Access</span>
+    <svg class="disclosure" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  <div class="code-fields" id="study-fields" hidden>
+    <div class="code-box">
+      <input id="study-code" type="password" placeholder="输入访问码" aria-label="研究预览访问码" aria-describedby="code-message" maxlength="32" enterkeyhint="go" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off" required>
+      <button type="submit">
+        <span id="study-submit">进入</span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <span id="code-message" role="status" aria-live="polite"></span>
+  </div>
+</form>
+</aside>
       <p id="storageWarning" class="storage-warning" hidden role="status"></p>
     </main>
 

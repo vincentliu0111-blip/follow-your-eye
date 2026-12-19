@@ -432,7 +432,7 @@ $('profileLanguage').addEventListener('change',async event=>{const language=even
 $('languageToggle').addEventListener('click',()=>{locale=locale==='en'?'zh':'en';try{localStorage.setItem(LOCALE_KEY,locale);}catch{}translate();});
 $('retryLoad').addEventListener('click',load);
 window.addEventListener('keydown',event=>{
-  if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||document.querySelector('dialog[open]'))return;
+  if(document.body.classList.contains('showing-preview')||event.repeat||event.altKey||event.ctrlKey||event.metaKey||document.querySelector('dialog[open]'))return;
   const focused=document.activeElement;
   if(['INPUT','SELECT','TEXTAREA','A','SUMMARY'].includes(focused?.tagName))return;
   if(focused?.tagName==='BUTTON' && (!['chooseLeft','chooseRight'].includes(focused.id)||!['ArrowLeft','ArrowRight','s','S'].includes(event.key)))return;

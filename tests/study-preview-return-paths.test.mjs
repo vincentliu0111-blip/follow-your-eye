@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {previewReturnPaths} from '../web/study-preview/return-paths.mjs';
+import {previewReturnPaths} from '../study/app/return-paths.mjs';
 
 const previewId = '0123456789abcdef01234567';
 const base = `https://vincentliu.ai/study-preview/?route=prolific&PROLIFIC_PID=${previewId}`;

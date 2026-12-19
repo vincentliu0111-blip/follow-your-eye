@@ -1,0 +1,11 @@
+{
+  "name": "fye-research-access",
+  "main": "bundle.generated.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ratelimits": [
+    { "name": "ATTEMPTS", "namespace_id": "88481219", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

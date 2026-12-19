@@ -1,6 +1,6 @@
 # Follow Your Eye study-flow preview
 
-`web/study-preview/` is a separate, unlisted, noindex page showing a proposed 50-pair adult study with 15 pair positions per session, five background questions and English/Chinese branches. It does not replace the existing public 10-pair art experience. It stores no answers, uploads no choices, issues no Prolific completion code and cannot enroll participants.
+`web/study-preview/` is a separate, code-gated, noindex page showing a proposed 50-pair adult study with 15 pair positions per session, five background questions and English/Chinese branches. It does not replace the existing public 10-pair art experience. It stores no answers, uploads no choices, issues no Prolific completion code and cannot enroll participants.
 
 The preview provides a link to enlarge each artwork and an Exit control during the instruction, painting-pair and questionnaire stages. Exit discards the page's in-memory choices.
 
@@ -8,4 +8,10 @@ The 50-pair preview bank is a revised candidate set of 100 distinct Met artworks
 
 The displayed consent is a review preview. The preview now describes the proposed payment, data-separation, retention and AI-freeze rules. The Prolific researcher account remains registered to Chenglin Liu while Juan Wang would manage and review study payments; actual Prolific prescreener wording and return URLs, measured duration/reward, data collection and deletion implementation, final PI approval and independent bilingual review are still pending. Do not invite participants to this page or describe it as an approved study.
 
-Run `node --test tests/study-preview.test.mjs` from the repository root. For local visual review, serve `web/` with an HTTP server and open `/study-preview/`.
+## Research Access
+
+The homepage disclosure and the direct study URL both submit the shared code to a dedicated Cloudflare Worker over HTTPS. This request sends the code only, without cookies, page URL or answers. The Worker limits attempts per IP and returns the study document only on success. Reloading the study requires another verification. The previous public demo code does not work. This is a preview gate, not participant authentication or enrollment.
+
+GitHub Pages publishes only `web/`. The study source in `study/app/`, the public artwork collection, and historical copies remain public. Do not rely on the gate to keep the research materials secret. No participant IDs should be sent to this preview. The application has no answer submission endpoint.
+
+Run `node --test tests/*.test.mjs` and `node study/build.mjs` from the repository root. The generated bundle stays outside Pages. Deploy the Worker with Wrangler using `study/wrangler.jsonc` and a private `STUDY_CODE` secret before releasing Pages. Use 16 to 32 random uppercase letters or digits, optionally grouped with hyphens. Test both a rejected and a valid request against the deployment. Do not commit the secret. A local static server alone cannot unlock the preview because the Worker allows requests from the production origin only.

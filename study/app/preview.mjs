@@ -1,8 +1,8 @@
 import {PAIRS_PER_SESSION, PROLIFIC_MIN_AGE, PROLIFIC_MAX_AGE, eligibleForProlificPreview, selectPairs, summary} from './core.mjs';
 import {previewReturnPaths} from './return-paths.mjs';
 
-const route = new URLSearchParams(location.search).get('route') === 'prolific' ? 'prolific' : 'social';
-const returnPaths = previewReturnPaths(location.href);
+const route = new URL(document.baseURI).searchParams.get('route') === 'prolific' ? 'prolific' : 'social';
+const returnPaths = previewReturnPaths(document.baseURI);
 const screen = document.getElementById('screen');
 const notice = document.getElementById('notice');
 const langButton = document.getElementById('lang');
@@ -29,12 +29,19 @@ const questions = [
   {en:'How often do you visit art museums or galleries?',zh:'你多久去一次美术馆或画廊？',enOptions:['Rarely or never','About once a year','Several times a year','Monthly or more'],zhOptions:['很少或从不','大约一年一次','一年几次','每月一次或更多']},
   {en:'Have you had formal training in art?',zh:'你是否受过正规的美术训练？',enOptions:['None','Some classes','An art degree or professional work in art'],zhOptions:['没有','上过一些美术课','有美术专业学位或从事艺术相关工作']}
 ];
-let lang = 'en', stage = 'eligibility', pairs = [], deck = [], choices = [], answers = [], pos = 0, qpos = 0;
+let lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en', stage = 'eligibility', pairs = [], deck = [], choices = [], answers = [], pos = 0, qpos = 0;
 const t = key => copy[lang][key];
 const button = (label, fn, cls='action') => { const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label; b.addEventListener('click',fn); return b; };
 const element = (tag, content, className) => { const el=document.createElement(tag); if(content!=null) el.textContent=content; if(className) el.className=className; return el; };
 const actions = (...buttons) => { const d=element('div',null,'actions'); d.append(...buttons); screen.append(d); };
-const returnButton = key => returnPaths[key] ? button(t('testReturn'),()=>location.assign(returnPaths[key])) : null;
+function returnButton(key) {
+  if (!returnPaths[key]) return null;
+  const link = element('a', t('testReturn'), 'action');
+  link.href = returnPaths[key];
+  link.target = '_top';
+  link.rel = 'noreferrer';
+  return link;
+}
 const check = (id,label) => { const l=element('label'); const i=document.createElement('input'); i.type='checkbox'; i.id=id; l.append(i,document.createTextNode(' '+label)); screen.append(l); return i; };
 function reset(){ stage='eligibility'; deck=[]; choices=[]; answers=[]; pos=0; qpos=0; render(); }
 function exitPreview(){ deck=[]; choices=[]; answers=[]; pos=0; qpos=0; stage='exited'; render(); }
@@ -72,4 +79,5 @@ function render(){
   } else { const msg=stage==='cleared'?t('cleared'):t(stage); screen.append(element('h1',msg)); actions(...[returnButton(stage==='mismatch'?'mismatch':stage==='noConsent'?'noConsent':''),button(t('newRun'),reset)].filter(Boolean)); }
 }
 langButton.addEventListener('click',()=>{lang=lang==='en'?'zh':'en';render()});
-fetch('./pairs.json').then(r=>{if(!r.ok)throw Error('pairs unavailable');return r.json()}).then(data=>{pairs=data;render()}).catch(e=>{screen.textContent=`Preview data error: ${e.message}`});
+pairs=JSON.parse(document.getElementById('study-bank').textContent);
+render();

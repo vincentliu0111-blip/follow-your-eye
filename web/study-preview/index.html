@@ -4,21 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="description" content="Non-enrolling preview of the proposed Follow Your Eye adult study.">
-  <title>Follow Your Eye — Study flow preview</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./preview.mjs"></script>
+  <meta name="referrer" content="no-referrer">
+  <title>Research Access · Follow Your Eye</title>
+  <link rel="stylesheet" href="../style.css?v=20261014-connectivity-v1">
+  <link rel="stylesheet" href="../research-access.css?v=1">
+  <script type="module" src="../research-access.mjs?v=1"></script>
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="../" aria-label="Follow Your Eye public home"><span class="brand-mark" aria-hidden="true">✳</span> Follow Your Eye</a>
-    <span class="preview-badge">STUDY FLOW PREVIEW</span>
-    <button id="lang" class="language-button" type="button" aria-label="Switch preview language">中文 / English</button>
-  </header>
+<body class="access-page">
+  <header><a href="../" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Follow Your Eye</a>
+  <button type="button" id="access-language" class="language-button">中文</button></header>
   <main>
-    <div class="notice" id="notice" role="status"></div>
-    <section class="panel" id="screen" aria-live="polite"></section>
-    <p class="footer-note">Follow Your Eye · <a href="../gallery.html">The Met gallery</a> · Preview only</p>
+    <h1>Research Access</h1>
+    <p id="access-note">Enter your code to preview the study. This preview does not enroll participants or save answers.</p>
+    <form id="study-entry" autocomplete="off" novalidate aria-labelledby="study-title">
+  <button hidden type="button" id="study-toggle" aria-expanded="true" aria-controls="study-fields">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3"/><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M12 14.5v2"/>
+    </svg>
+    <span id="study-title" lang="en">Research Access</span>
+    <svg class="disclosure" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  <div class="code-fields" id="study-fields">
+    <div class="code-box">
+      <input id="study-code" type="password" placeholder="输入访问码" aria-label="研究预览访问码" aria-describedby="code-message" maxlength="32" enterkeyhint="go" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off" required>
+      <button type="submit">
+        <span id="study-submit">进入</span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <span id="code-message" role="status" aria-live="polite"></span>
+  </div>
+</form>
+
+    <a class="access-back" href="../">← <span id="access-back">Back to the public experience</span></a>
+    <noscript>Please enable JavaScript to verify your code.</noscript>
   </main>
 </body>
 </html>

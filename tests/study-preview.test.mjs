@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve, dirname} from 'node:path';
-import {PAIRS_PER_SESSION, eligibleForProlificPreview, selectPairs, summary} from '../web/study-preview/core.mjs';
+import {PAIRS_PER_SESSION, eligibleForProlificPreview, selectPairs, summary} from '../study/app/core.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const imageDir = process.env.CAC_ART_IMAGE_DIR || resolve(root, 'web/met-art');
-const pairs = JSON.parse(readFileSync(resolve(root, 'web/study-preview/pairs.json'), 'utf8'));
+const pairs = JSON.parse(readFileSync(resolve(root, 'study/app/pairs.json'), 'utf8'));
 
 test('preview uses exactly 50 fixed candidate pairs and 15 distinct positions', () => {
   assert.equal(pairs.length, 50);
@@ -51,9 +51,9 @@ test('Prolific preview eligibility matches the saved adult age and U.S. filters'
 });
 
 test('preview is marked noindex and contains no answer-upload or persistence path', () => {
-  const html = readFileSync(resolve(root, 'web/study-preview/index.html'), 'utf8');
-  const app = readFileSync(resolve(root, 'web/study-preview/preview.mjs'), 'utf8');
+  const html = readFileSync(resolve(root, 'study/app/index.html'), 'utf8');
+  const app = readFileSync(resolve(root, 'study/app/preview.mjs'), 'utf8');
   assert.match(html, /noindex, nofollow/);
-  assert.match(app, /fetch\('\.\/pairs\.json'\)/);
-  assert.doesNotMatch(app, /localStorage|sessionStorage|sendBeacon|XMLHttpRequest|fetch\([^)]*,\s*\{\s*method/);
+  assert.match(app, /getElementById\('study-bank'\)/);
+  assert.doesNotMatch(app, /localStorage|sessionStorage|sendBeacon|XMLHttpRequest|fetch\(/);
 });

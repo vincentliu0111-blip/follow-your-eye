@@ -88,3 +88,7 @@ __pycache__/
 worker/wrangler.toml
 worker/dashboard_bundle.js
 worker/.wrangler/
+/study/.wrangler/
+/study/.dev.vars*
+/study/.env*
+/study/bundle.generated.mjs
