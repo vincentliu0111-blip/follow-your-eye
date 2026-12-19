@@ -16,7 +16,7 @@ const submit = ({code,method='POST',site=origin,bindings=env,path='/unlock',body
 test('unauthorized requests never return the preview',async()=>{
   for (const [input,status] of [
     [{method:'GET'},405],[{code:''},403],[{code:'EYE-15'},403],[{code:'G'.repeat(24)},403],
-    [{body:'invalid'},400],[{body:'x'.repeat(257)},413],[{code:env.STUDY_CODE,type:'text/plain'},415],
+    [{body:'invalid'},400],[{body:'x'.repeat(24577)},413],[{code:env.STUDY_CODE,type:'text/plain'},415],
     [{code:env.STUDY_CODE,site:'https://example.org'},403],[{path:'/unlock?test=1'},404],
     [{path:'/pairs.json'},404],[{bindings:{}},503],[{bindings:{...env,STUDY_CODE:''}},503],
     [{code:env.STUDY_CODE,bindings:{...env,ATTEMPTS:{limit:async()=>({success:false})}}},429]
@@ -63,4 +63,32 @@ test('validated synthetic return links leave the preview frame on an explicit cl
   assert.doesNotMatch(page,/location\.assign\(/);
   const client=readFileSync(new URL('../web/research-access.mjs',import.meta.url),'utf8');
   assert.match(client,/allow-top-navigation-by-user-activation/);
+});
+
+const custom = value => ({ ...env, STUDY_CODE:'v2:' + Buffer.from(value.normalize('NFC')).toString('base64') });
+test('custom code accepts owner-selected text and preserves case, punctuation and spaces',async()=>{
+  for (const code of ['7', '007', 'Blue / 画廊 ✨', ' a!@#:$&=+ ', 'ART'.repeat(21), '夏'.repeat(1249), 'v2:abc']) {
+    const bindings=custom(code);
+    assert.equal((await submit({code,bindings})).status,200);
+    assert.equal((await submit({code:code+'x',bindings})).status,403);
+  }
+  const bindings=custom('A课');
+  for (const code of ['a课','A课 ',' A课','A話','a語','A课\n',null,42, '', '   ',env.STUDY_CODE]) {
+    assert.equal((await submit({code,bindings})).status,403);
+  }
+  assert.equal((await submit({code:'e\u0301',bindings:custom('é')})).status,200);
+  assert.equal((await submit({code:'x'.repeat(3748),bindings:custom('x'.repeat(3748))})).status,403);
+  assert.equal((await submit({code:env.STUDY_CODE.toLowerCase()})).status,200);
+  assert.equal((await submit({code:'',bindings:custom('')})).status,503);
+  assert.equal((await submit({code:'short',bindings:{...env,STUDY_CODE:'short'}})).status,503);
+});
+test('both forms and the shared client pass the unchanged code',()=>{
+  for(const path of ['index.html','study-preview/index.html']){
+    const html=readFileSync(new URL('../web/'+path, import.meta.url),'utf8');
+    assert.doesNotMatch(html,/id="study-code"[^>]+maxlength=/);
+    assert.match(html,/research-access\.mjs\?v=2/);
+  }
+  const js=readFileSync(new URL('../web/research-access.mjs',import.meta.url),'utf8');
+  assert.match(js,/const value = code\.value;/);
+  assert.match(js,/JSON\.stringify\(\{code:value\}\)/);
 });

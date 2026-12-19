@@ -81,8 +81,8 @@ function showPreview(page) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (fields.hidden || pending || active) return;
-  const value = code.value.trim().toUpperCase();
-  if (!value) {
+  const value = code.value;
+  if (!value.trim()) {
     issue = 'empty';
   } else {
     const attempt = new AbortController();

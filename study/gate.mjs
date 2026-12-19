@@ -19,7 +19,10 @@ export async function authorize(request, env, page, equal = (a,b) => crypto.subt
     return response(204);
   }
   if (request.method !== 'POST') return response(405);
-  if (!env.STUDY_CODE || env.STUDY_CODE.length < 16 || !env.ATTEMPTS) return response(503);
+  const secret = env.STUDY_CODE;
+  if (typeof secret !== 'string' || !env.ATTEMPTS) return response(503);
+  const custom = secret.startsWith('v2:');
+  if (custom ? secret.length <= 3 : !/^[A-Z0-9-]{16,32}$/.test(secret)) return response(503);
   const ip = request.headers.get('CF-Connecting-IP') || 'anonymous';
   if (!(await env.ATTEMPTS.limit({key:ip})).success) {
     headers.set('Retry-After', '60');
@@ -27,13 +30,17 @@ export async function authorize(request, env, page, equal = (a,b) => crypto.subt
   }
   if (request.headers.get('Content-Type') !== 'application/json') return response(415);
   const length = Number(request.headers.get('Content-Length'));
-  if (!(length > 0 && length <= 256)) return response(413);
+  if (!(length > 0 && length <= 24576)) return response(413);
   let code;
   try { code = (await request.json())?.code; } catch { return response(400); }
+  if (typeof code !== 'string' || !code.trim() || /[\r\n]/.test(code)) return response(403);
   const bytes = new TextEncoder();
-  if (typeof code !== 'string' || !/^[A-Z0-9-]{16,32}$/.test(code) ||
-      code.length !== env.STUDY_CODE.length || !equal(bytes.encode(code),bytes.encode(env.STUDY_CODE))) {
-    return response(403);
-  }
+  // Encoded storage preserves whitespace through CLI input. Legacy codes retain
+  // their original case-insensitive behavior only until the owner changes them.
+  const input = bytes.encode(code.normalize('NFC'));
+  if (input.length > 3747) return response(403);
+  const candidate = custom ? 'v2:' + btoa(String.fromCharCode(...input)) : code.trim().toUpperCase();
+  const supplied = bytes.encode(candidate), expected = bytes.encode(secret);
+  if (supplied.length !== expected.length || !equal(supplied, expected)) return response(403);
   return response(200, page);
 }
